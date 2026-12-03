@@ -5,7 +5,7 @@ import { AREA_LABELS, areaOf } from '../types/task';
 import { addDays, formatTime, isSameDay, MONTHS, startOfDay, startOfWeek, WEEKDAYS_FULL } from '../utils/dates';
 import { colors, radius } from '../theme';
 
-const DAY_LETTERS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 export function WeekScreen() {
   const { tasks } = useTasks();
@@ -31,17 +31,17 @@ export function WeekScreen() {
   const last = days[6];
   const rangeLabel =
     first.getMonth() === last.getMonth()
-      ? `${first.getDate()} a ${last.getDate()} de ${MONTHS[last.getMonth()]}`
-      : `${first.getDate()} de ${MONTHS[first.getMonth()].slice(0, 3)} a ${last.getDate()} de ${MONTHS[last.getMonth()].slice(0, 3)}`;
+      ? `${MONTHS[last.getMonth()]} ${first.getDate()} – ${last.getDate()}`
+      : `${MONTHS[first.getMonth()].slice(0, 3)} ${first.getDate()} – ${MONTHS[last.getMonth()].slice(0, 3)} ${last.getDate()}`;
 
   const selectedLabel = isSameDay(selected, today)
-    ? 'Hoje'
-    : `${WEEKDAYS_FULL[selected.getDay()]}, ${selected.getDate()}`;
+    ? 'Today'
+    : `${WEEKDAYS_FULL[selected.getDay()]}, ${MONTHS[selected.getMonth()].slice(0, 3)} ${selected.getDate()}`;
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Text style={styles.range}>{rangeLabel}</Text>
-      <Text style={styles.header}>Sua semana</Text>
+      <Text style={styles.header}>Your week</Text>
 
       <View style={styles.daysRow}>
         {days.map((d, i) => {
@@ -64,7 +64,7 @@ export function WeekScreen() {
       </View>
 
       <View style={styles.balance}>
-        <Text style={styles.balanceTitle}>Equilíbrio da semana</Text>
+        <Text style={styles.balanceTitle}>Weekly balance</Text>
         <View style={styles.bar}>
           {inWeek.length === 0 ? (
             <View style={[styles.barPart, { flex: 1, backgroundColor: colors.border }]} />
@@ -97,14 +97,14 @@ export function WeekScreen() {
         </View>
         <Text style={styles.balanceHint}>
           {inWeek.length === 0
-            ? 'Conclua tarefas pra ver como sua semana se divide.'
-            : 'Tarefas concluídas nesta semana.'}
+            ? 'Complete tasks to see how your week splits.'
+            : 'Tasks completed this week.'}
         </Text>
       </View>
 
       <Text style={styles.dayTitle}>{selectedLabel}</Text>
       {dayTasks.length === 0 ? (
-        <Text style={styles.empty}>Nada concluído neste dia.</Text>
+        <Text style={styles.empty}>Nothing completed on this day.</Text>
       ) : (
         dayTasks.map((t) => {
           const area = areaOf(t);

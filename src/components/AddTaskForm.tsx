@@ -31,7 +31,7 @@ export function AddTaskForm({ onAdd }: Props) {
     <View style={styles.container}>
       <TextInput
         style={styles.input}
-        placeholder="Nova tarefa (trabalho ou pessoal)"
+        placeholder="New task (work or personal)"
         placeholderTextColor={colors.textFaint}
         value={title}
         onChangeText={setTitle}
@@ -75,7 +75,7 @@ export function AddTaskForm({ onAdd }: Props) {
         ))}
       </View>
       <Pressable style={styles.button} onPress={submit}>
-        <Text style={styles.buttonText}>Adicionar</Text>
+        <Text style={styles.buttonText}>Add</Text>
       </Pressable>
     </View>
   );

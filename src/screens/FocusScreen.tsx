@@ -42,12 +42,12 @@ export function FocusScreen() {
   const ss = remaining % 60;
 
   const status = running
-    ? 'Em foco'
+    ? 'In focus'
     : finished
-      ? 'Sessão concluída'
+      ? 'Session complete'
       : started
-        ? 'Pausado'
-        : 'Pronto pra começar';
+        ? 'Paused'
+        : 'Ready to start';
 
   function end() {
     setRunning(false);
@@ -63,21 +63,21 @@ export function FocusScreen() {
     }
   }
 
-  const mainLabel = running ? 'Pausar' : finished ? 'Reiniciar' : started ? 'Retomar' : 'Iniciar';
+  const mainLabel = running ? 'Pause' : finished ? 'Restart' : started ? 'Resume' : 'Start';
 
   const center = RING_SIZE / 2;
   const radiusPx = center - DOT_SIZE;
 
   return (
     <View style={styles.screen}>
-      <Text style={styles.header}>Foco</Text>
+      <Text style={styles.header}>Focus</Text>
 
       <Pressable style={styles.taskBox} onPress={() => setIndex((i) => i + 1)}>
         <Text style={styles.taskLabel}>{status}</Text>
         <Text style={styles.taskTitle} numberOfLines={2}>
-          {current ? current.title : 'Adicione uma tarefa pra focar'}
+          {current ? current.title : 'Add a task to focus on'}
         </Text>
-        {pending.length > 1 && <Text style={styles.taskSwap}>Toque pra trocar de tarefa</Text>}
+        {pending.length > 1 && <Text style={styles.taskSwap}>Tap to switch task</Text>}
       </Pressable>
 
       <View style={styles.ringWrap}>
@@ -105,16 +105,16 @@ export function FocusScreen() {
             <Text style={styles.time}>
               {pad(mm)}:{pad(ss)}
             </Text>
-            <Text style={styles.timeSub}>de 25 min</Text>
+            <Text style={styles.timeSub}>of 25 min</Text>
           </View>
         </View>
       </View>
 
-      <Text style={styles.hint}>Uma coisa de cada vez.</Text>
+      <Text style={styles.hint}>One thing at a time.</Text>
 
       <View style={styles.buttons}>
         <Pressable style={[styles.button, styles.buttonSoft]} onPress={end}>
-          <Text style={styles.buttonSoftText}>Encerrar</Text>
+          <Text style={styles.buttonSoftText}>End</Text>
         </Pressable>
         <Pressable style={[styles.button, styles.buttonMain]} onPress={mainAction}>
           <Text style={styles.buttonMainText}>{mainLabel}</Text>

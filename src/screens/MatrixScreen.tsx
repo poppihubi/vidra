@@ -26,12 +26,12 @@ export function MatrixScreen() {
 
   return (
     <View style={styles.screen}>
-      <Text style={styles.header}>Matriz</Text>
-      <Text style={styles.subheader}>O que fazer, planejar, delegar e eliminar.</Text>
+      <Text style={styles.header}>Matrix</Text>
+      <Text style={styles.subheader}>What to do, plan, delegate and eliminate.</Text>
 
       <View style={styles.axisRow}>
-        <Text style={styles.axisLabel}>Urgente</Text>
-        <Text style={styles.axisLabel}>Não urgente</Text>
+        <Text style={styles.axisLabel}>Urgent</Text>
+        <Text style={styles.axisLabel}>Not urgent</Text>
       </View>
 
       <View style={styles.grid}>
@@ -51,7 +51,7 @@ export function MatrixScreen() {
                   <Text style={styles.quadrantTitle}>{QUADRANT_LABELS[q].title}</Text>
                   <ScrollView style={styles.quadrantList} showsVerticalScrollIndicator={false}>
                     {items.length === 0 ? (
-                      <Text style={styles.empty}>Vazio</Text>
+                      <Text style={styles.empty}>Empty</Text>
                     ) : (
                       items.map((t) => (
                         <Pressable
@@ -75,7 +75,7 @@ export function MatrixScreen() {
         ))}
       </View>
 
-      <Text style={styles.tip}>Toque para concluir · toque e segure para remover</Text>
+      <Text style={styles.tip}>Tap to complete · long-press to remove</Text>
     </View>
   );
 }

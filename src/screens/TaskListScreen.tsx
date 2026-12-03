@@ -9,7 +9,7 @@ import { colors, radius } from '../theme';
 type Filter = 'all' | TaskArea;
 
 const FILTERS: { key: Filter; label: string }[] = [
-  { key: 'all', label: 'Todas' },
+  { key: 'all', label: 'All' },
   { key: 'work', label: AREA_LABELS.work },
   { key: 'personal', label: AREA_LABELS.personal },
 ];
@@ -22,8 +22,8 @@ export function TaskListScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Tarefas</Text>
-      <Text style={styles.subheader}>Trabalho e vida pessoal, no mesmo lugar.</Text>
+      <Text style={styles.header}>Tasks</Text>
+      <Text style={styles.subheader}>Work and personal life, in one place.</Text>
       <AddTaskForm onAdd={addTask} />
       <View style={styles.filters}>
         {FILTERS.map((f) => (
@@ -46,7 +46,7 @@ export function TaskListScreen() {
           <TaskItem task={item} onToggle={toggleTask} onRemove={removeTask} />
         )}
         ListEmptyComponent={
-          <Text style={styles.empty}>Nenhuma tarefa ainda — adicione a primeira acima.</Text>
+          <Text style={styles.empty}>No tasks yet — add your first one above.</Text>
         }
       />
     </View>

@@ -15,8 +15,8 @@ export function EnergyDashboardScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text style={styles.header}>Painel de Energia</Text>
-      <Text style={styles.subheader}>Onde vai o seu combustível hoje</Text>
+      <Text style={styles.header}>Energy Dashboard</Text>
+      <Text style={styles.subheader}>Where your fuel goes today</Text>
 
       {/* Zona de Poder — o maior destaque da tela */}
       <View style={styles.powerZone}>
@@ -27,7 +27,7 @@ export function EnergyDashboardScreen() {
         </Text>
         {power.length === 0 ? (
           <Text style={styles.powerEmpty}>
-            Nada aqui ainda — adicione o que constrói seu futuro.
+            Nothing here yet — add what builds your future.
           </Text>
         ) : (
           power.map((t) => (
@@ -48,7 +48,7 @@ export function EnergyDashboardScreen() {
           {ENERGY_ZONE_LABELS['urgent-important'].description}
         </Text>
         {focus.length === 0 ? (
-          <Text style={styles.zoneEmpty}>Nenhum incêndio agora.</Text>
+          <Text style={styles.zoneEmpty}>No fires right now.</Text>
         ) : (
           focus.map((t) => (
             <Pressable key={t.id} style={styles.focusTask} onPress={() => toggleTask(t.id)}>
@@ -97,7 +97,7 @@ export function EnergyDashboardScreen() {
       </View>
 
       <Text style={styles.tip}>
-        Toque numa tarefa pra concluir · deslize a lixeira pra esquerda pra remover
+        Tap a task to complete it · swipe the trash left to remove
       </Text>
     </ScrollView>
   );

@@ -43,7 +43,7 @@ export function SwipeToDeleteRow({ children, onDelete }: Props) {
   return (
     <View style={styles.wrapper}>
       <View style={styles.deleteBackground}>
-        <Text style={styles.deleteText}>🗑 remover</Text>
+        <Text style={styles.deleteText}>🗑 remove</Text>
       </View>
       <Animated.View
         style={[styles.row, { transform: [{ translateX }] }]}

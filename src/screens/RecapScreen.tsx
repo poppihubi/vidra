@@ -9,25 +9,25 @@ export function RecapScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
       <Text style={styles.header}>Recap</Text>
-      <Text style={styles.subheader}>Sua semana em números.</Text>
+      <Text style={styles.subheader}>Your week in numbers.</Text>
 
       <View style={styles.cardsRow}>
-        <StatCard label="Pontos" value={stats.points} />
-        <StatCard label="Nível" value={stats.level} />
-        <StatCard label="Dias ativos" value={stats.streakDays} />
+        <StatCard label="Points" value={stats.points} />
+        <StatCard label="Level" value={stats.level} />
+        <StatCard label="Active days" value={stats.streakDays} />
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Tarefas concluídas esta semana</Text>
+        <Text style={styles.cardTitle}>Tasks completed this week</Text>
         <Text style={styles.bigNumber}>{stats.completedThisWeekCount}</Text>
       </View>
 
       <View style={styles.futureBox}>
-        <Text style={styles.futureTitle}>Em breve: equilíbrio de vida</Text>
+        <Text style={styles.futureTitle}>Coming soon: life balance</Text>
         <Text style={styles.futureText}>
-          Depois de mais dados de uso, esta área vai mostrar sinais de sobrecarga
-          (ex: "trabalho aumentando essa semana") — uma feature premium, disponível
-          via assinatura.
+          After more usage data, this area will show signs of overload
+          (e.g. "work increasing this week") — a premium feature, available
+          by subscription.
         </Text>
       </View>
     </ScrollView>

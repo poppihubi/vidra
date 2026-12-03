@@ -19,8 +19,8 @@ export interface Task {
 }
 
 export const AREA_LABELS: Record<TaskArea, string> = {
-  work: 'Trabalho',
-  personal: 'Vida pessoal',
+  work: 'Work',
+  personal: 'Personal life',
 };
 
 export function areaOf(task: Task): TaskArea {
@@ -28,10 +28,10 @@ export function areaOf(task: Task): TaskArea {
 }
 
 export const QUADRANT_LABELS: Record<Quadrant, { title: string; hint: string }> = {
-  'urgent-important': { title: 'Urgente + Importante', hint: 'Fazer agora' },
-  'important-not-urgent': { title: 'Importante, não urgente', hint: 'Planejar' },
-  'urgent-not-important': { title: 'Urgente, não importante', hint: 'Delegar' },
-  neither: { title: 'Nem urgente, nem importante', hint: 'Eliminar' },
+  'urgent-important': { title: 'Urgent + Important', hint: 'Do now' },
+  'important-not-urgent': { title: 'Important, not urgent', hint: 'Plan' },
+  'urgent-not-important': { title: 'Urgent, not important', hint: 'Delegate' },
+  neither: { title: 'Not urgent, not important', hint: 'Eliminate' },
 };
 
 export const QUADRANT_ORDER: Quadrant[] = [
@@ -48,22 +48,22 @@ export const QUADRANT_ORDER: Quadrant[] = [
 export const ENERGY_ZONE_LABELS: Record<Quadrant, { emoji: string; title: string; description: string }> = {
   'important-not-urgent': {
     emoji: '⚡',
-    title: 'Zona de Poder',
-    description: 'O que constrói o seu futuro — negócio, treino, evolução pessoal.',
+    title: 'Power Zone',
+    description: 'What builds your future — business, training, personal growth.',
   },
   'urgent-important': {
     emoji: '🎯',
-    title: 'Modo Foco',
-    description: 'Os incêndios de agora. Resolve e libera espaço na mente.',
+    title: 'Focus Mode',
+    description: "Today's fires. Solve them and free up mental space.",
   },
   'urgent-not-important': {
     emoji: '⏳',
-    title: 'Zona de Distração',
-    description: 'Tarefas chatas que roubam tempo. Resolve rápido, sem enrolação.',
+    title: 'Distraction Zone',
+    description: 'Boring tasks that steal your time. Knock them out fast.',
   },
   neither: {
     emoji: '🗑',
-    title: 'Lixeira do Dia',
-    description: 'Só rouba tempo e energia. Deslize pra remover.',
+    title: 'Daily Trash',
+    description: 'Only steals time and energy. Swipe to remove.',
   },
 };

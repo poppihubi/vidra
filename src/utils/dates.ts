@@ -1,26 +1,26 @@
 export const WEEKDAYS_FULL = [
-  'Domingo',
-  'Segunda-feira',
-  'Terça-feira',
-  'Quarta-feira',
-  'Quinta-feira',
-  'Sexta-feira',
-  'Sábado',
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
 ];
 
 export const MONTHS = [
-  'janeiro',
-  'fevereiro',
-  'março',
-  'abril',
-  'maio',
-  'junho',
-  'julho',
-  'agosto',
-  'setembro',
-  'outubro',
-  'novembro',
-  'dezembro',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ];
 
 export function startOfDay(d: Date): Date {
@@ -33,7 +33,7 @@ export function addDays(d: Date, n: number): Date {
   return x;
 }
 
-// Semana começando na segunda-feira.
+// Week starts on Monday.
 export function startOfWeek(d: Date): Date {
   const x = startOfDay(d);
   const dow = (x.getDay() + 6) % 7;
@@ -57,7 +57,7 @@ export function formatTime(d: Date): string {
 
 export function greeting(d: Date): string {
   const h = d.getHours();
-  if (h < 12) return 'Bom dia.';
-  if (h < 18) return 'Boa tarde.';
-  return 'Boa noite.';
+  if (h < 12) return 'Good morning.';
+  if (h < 18) return 'Good afternoon.';
+  return 'Good evening.';
 }

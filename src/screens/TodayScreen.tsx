@@ -22,7 +22,7 @@ export function TodayScreen({ onAddPress }: Props) {
     (t) => t.completed && t.completedAt && isSameDay(new Date(t.completedAt), now),
   );
 
-  const dateLabel = `${WEEKDAYS_FULL[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`;
+  const dateLabel = `${WEEKDAYS_FULL[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`;
   const count = pending.length;
 
   return (
@@ -34,15 +34,15 @@ export function TodayScreen({ onAddPress }: Props) {
         <View style={styles.summary}>
           <Text style={styles.summaryTitle}>
             {count === 0
-              ? 'Tudo em dia'
+              ? 'All caught up'
               : count === 1
-                ? '1 tarefa esperando'
-                : `${count} tarefas esperando`}
+                ? '1 task waiting'
+                : `${count} tasks waiting`}
           </Text>
           <Text style={styles.summaryText}>
             {count === 0
-              ? 'Nada pendente agora. Aproveite o espaço.'
-              : 'Sem pressa — vamos ver quais ainda fazem sentido hoje.'}
+              ? 'Nothing pending right now. Enjoy the space.'
+              : 'No rush — let\'s see which ones still make sense today.'}
           </Text>
         </View>
 
@@ -76,7 +76,7 @@ export function TodayScreen({ onAddPress }: Props) {
 
         {tasks.length === 0 && (
           <Text style={styles.empty}>
-            Nada por aqui ainda. Toque no + pra adicionar sua primeira tarefa.
+            Nothing here yet. Tap the + to add your first task.
           </Text>
         )}
       </ScrollView>

@@ -1,18 +1,40 @@
-import React, { createContext, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { supabase } from '../lib/supabase';
 import { Task, Quadrant, TaskArea } from '../types/task';
 
-// MVP: estado em memória, compartilhado via Context. Quando o backend
-// (Supabase/Firebase) for definido, o provider passa a sincronizar com ele
-// em vez de guardar tudo só em memória local.
+// Tarefas ficam no Supabase (tabela public.tasks, protegida por RLS: cada
+// usuário só enxerga as próprias). O estado local é atualizado na hora
+// (otimista) e a gravação acontece em seguida.
 
-let idCounter = 0;
-function nextId() {
-  idCounter += 1;
-  return `task-${Date.now()}-${idCounter}`;
+interface TaskRow {
+  id: string;
+  title: string;
+  description: string | null;
+  quadrant: Quadrant;
+  area: TaskArea;
+  completed: boolean;
+  created_at: string;
+  completed_at: string | null;
+}
+
+function fromRow(r: TaskRow): Task {
+  return {
+    id: r.id,
+    title: r.title,
+    description: r.description ?? undefined,
+    quadrant: r.quadrant,
+    area: r.area,
+    completed: r.completed,
+    createdAt: r.created_at,
+    completedAt: r.completed_at ?? undefined,
+  };
 }
 
 interface TasksContextValue {
   tasks: Task[];
+  loading: boolean;
+  error: string | null;
+  clearError: () => void;
   addTask: (title: string, quadrant: Quadrant, area?: TaskArea, description?: string) => void;
   toggleTask: (id: string) => void;
   removeTask: (id: string) => void;
@@ -28,41 +50,69 @@ const TasksContext = createContext<TasksContextValue | null>(null);
 
 export function TasksProvider({ children }: { children: React.ReactNode }) {
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  function addTask(
+  const load = useCallback(async () => {
+    const { data, error: err } = await supabase
+      .from('tasks')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (err) {
+      setError('Could not load your tasks.');
+    } else {
+      setTasks((data as TaskRow[]).map(fromRow));
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function addTask(
     title: string,
     quadrant: Quadrant,
     area: TaskArea = 'personal',
     description?: string,
   ) {
-    const task: Task = {
-      id: nextId(),
-      title,
-      description,
-      quadrant,
-      area,
-      completed: false,
-      createdAt: new Date().toISOString(),
-    };
-    setTasks((prev) => [task, ...prev]);
+    const { data, error: err } = await supabase
+      .from('tasks')
+      .insert({ title, quadrant, area, description: description ?? null })
+      .select()
+      .single();
+    if (err || !data) {
+      setError('Could not save the task.');
+      return;
+    }
+    setTasks((prev) => [fromRow(data as TaskRow), ...prev]);
   }
 
-  function toggleTask(id: string) {
-    setTasks((prev) =>
-      prev.map((t) =>
-        t.id === id
-          ? {
-              ...t,
-              completed: !t.completed,
-              completedAt: !t.completed ? new Date().toISOString() : undefined,
-            }
-          : t,
-      ),
-    );
+  async function toggleTask(id: string) {
+    const current = tasks.find((t) => t.id === id);
+    if (!current) return;
+    const completed = !current.completed;
+    const completedAt = completed ? new Date().toISOString() : undefined;
+
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, completed, completedAt } : t)));
+
+    const { error: err } = await supabase
+      .from('tasks')
+      .update({ completed, completed_at: completedAt ?? null })
+      .eq('id', id);
+    if (err) {
+      setError('Could not update the task.');
+      load();
+    }
   }
 
-  function removeTask(id: string) {
+  async function removeTask(id: string) {
     setTasks((prev) => prev.filter((t) => t.id !== id));
+    const { error: err } = await supabase.from('tasks').delete().eq('id', id);
+    if (err) {
+      setError('Could not remove the task.');
+      load();
+    }
   }
 
   // Gamificação básica: pontos = tarefas concluídas, com peso maior pra
@@ -92,7 +142,16 @@ export function TasksProvider({ children }: { children: React.ReactNode }) {
     };
   }, [tasks]);
 
-  const value: TasksContextValue = { tasks, addTask, toggleTask, removeTask, stats };
+  const value: TasksContextValue = {
+    tasks,
+    loading,
+    error,
+    clearError: () => setError(null),
+    addTask,
+    toggleTask,
+    removeTask,
+    stats,
+  };
 
   return React.createElement(TasksContext.Provider, { value }, children);
 }
