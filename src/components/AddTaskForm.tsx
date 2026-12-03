@@ -7,10 +7,12 @@ import {
   QUADRANT_ORDER,
   TaskArea,
 } from '../types/task';
+import { addDays, dueLabel, toDateKey } from '../utils/dates';
+import { DatePickerModal } from './DatePickerModal';
 import { colors, radius } from '../theme';
 
 interface Props {
-  onAdd: (title: string, quadrant: Quadrant, area: TaskArea) => void;
+  onAdd: (title: string, quadrant: Quadrant, area: TaskArea, dueDate: string) => void;
 }
 
 const AREAS: TaskArea[] = ['work', 'personal'];
@@ -19,12 +21,19 @@ export function AddTaskForm({ onAdd }: Props) {
   const [title, setTitle] = useState('');
   const [quadrant, setQuadrant] = useState<Quadrant>('important-not-urgent');
   const [area, setArea] = useState<TaskArea>('personal');
+  const [dueDate, setDueDate] = useState<string>(toDateKey(new Date()));
+  const [picking, setPicking] = useState(false);
+
+  const todayKey = toDateKey(new Date());
+  const tomorrowKey = toDateKey(addDays(new Date(), 1));
+  const isCustom = dueDate !== todayKey && dueDate !== tomorrowKey;
 
   function submit() {
     const trimmed = title.trim();
     if (!trimmed) return;
-    onAdd(trimmed, quadrant, area);
+    onAdd(trimmed, quadrant, area, dueDate);
     setTitle('');
+    setDueDate(toDateKey(new Date()));
   }
 
   return (
@@ -38,6 +47,34 @@ export function AddTaskForm({ onAdd }: Props) {
         onSubmitEditing={submit}
         returnKeyType="done"
       />
+
+      <Text style={styles.label}>When</Text>
+      <View style={styles.chips}>
+        <Pressable
+          onPress={() => setDueDate(todayKey)}
+          style={[styles.chip, styles.chipWhen, dueDate === todayKey && styles.chipWhenActive]}
+        >
+          <Text style={[styles.chipText, dueDate === todayKey && styles.chipTextActive]}>Today</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => setDueDate(tomorrowKey)}
+          style={[styles.chip, styles.chipWhen, dueDate === tomorrowKey && styles.chipWhenActive]}
+        >
+          <Text style={[styles.chipText, dueDate === tomorrowKey && styles.chipTextActive]}>
+            Tomorrow
+          </Text>
+        </Pressable>
+        <Pressable
+          onPress={() => setPicking(true)}
+          style={[styles.chip, styles.chipWhen, isCustom && styles.chipWhenActive]}
+        >
+          <Text style={[styles.chipText, isCustom && styles.chipTextActive]}>
+            {isCustom ? `📅 ${dueLabel(dueDate)}` : '📅 Pick a date'}
+          </Text>
+        </Pressable>
+      </View>
+
+      <Text style={styles.label}>Area</Text>
       <View style={styles.chips}>
         {AREAS.map((a) => (
           <Pressable
@@ -61,6 +98,8 @@ export function AddTaskForm({ onAdd }: Props) {
           </Pressable>
         ))}
       </View>
+
+      <Text style={styles.label}>Priority</Text>
       <View style={styles.chips}>
         {QUADRANT_ORDER.map((q) => (
           <Pressable
@@ -74,9 +113,20 @@ export function AddTaskForm({ onAdd }: Props) {
           </Pressable>
         ))}
       </View>
+
       <Pressable style={styles.button} onPress={submit}>
         <Text style={styles.buttonText}>Add</Text>
       </Pressable>
+
+      <DatePickerModal
+        visible={picking}
+        value={dueDate}
+        onSelect={(key) => {
+          setDueDate(key);
+          setPicking(false);
+        }}
+        onClose={() => setPicking(false)}
+      />
     </View>
   );
 }
@@ -92,14 +142,17 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     fontSize: 15,
     color: colors.text,
-    marginBottom: 8,
+    marginBottom: 10,
   },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 },
+  label: { fontSize: 11, fontWeight: '700', color: colors.textMuted, marginBottom: 4, textTransform: 'uppercase' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 },
   chip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: radius.pill,
   },
+  chipWhen: { backgroundColor: colors.accentSoft },
+  chipWhenActive: { backgroundColor: colors.accent },
   chipWork: { backgroundColor: colors.primarySoft },
   chipWorkActive: { backgroundColor: colors.primary },
   chipPersonal: { backgroundColor: colors.personalSoft },

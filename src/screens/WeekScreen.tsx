@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTasks } from '../hooks/useTasks';
-import { AREA_LABELS, areaOf } from '../types/task';
-import { addDays, formatTime, isSameDay, MONTHS, startOfDay, startOfWeek, WEEKDAYS_FULL } from '../utils/dates';
+import { AREA_LABELS, areaOf, dueKeyOf } from '../types/task';
+import { addDays, formatTime, isSameDay, MONTHS, startOfDay, startOfWeek, toDateKey, WEEKDAYS_FULL } from '../utils/dates';
 import { colors, radius } from '../theme';
 
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -27,6 +27,15 @@ export function WeekScreen() {
     .filter((t) => isSameDay(new Date(t.completedAt as string), selected))
     .sort((a, b) => (a.completedAt as string).localeCompare(b.completedAt as string));
 
+  // Tarefas planejadas pro dia escolhido (no dia de hoje, inclui as atrasadas).
+  const selectedKey = toDateKey(selected);
+  const todayKey = toDateKey(today);
+  const planned = tasks.filter(
+    (t) =>
+      !t.completed &&
+      (selectedKey === todayKey ? dueKeyOf(t) <= todayKey : dueKeyOf(t) === selectedKey),
+  );
+
   const first = days[0];
   const last = days[6];
   const rangeLabel =
@@ -46,9 +55,10 @@ export function WeekScreen() {
       <View style={styles.daysRow}>
         {days.map((d, i) => {
           const isSelected = isSameDay(d, selected);
-          const hasActivity = completed.some((t) =>
-            isSameDay(new Date(t.completedAt as string), d),
-          );
+          const dKey = toDateKey(d);
+          const hasActivity =
+            completed.some((t) => isSameDay(new Date(t.completedAt as string), d)) ||
+            tasks.some((t) => !t.completed && dueKeyOf(t) === dKey);
           return (
             <Pressable key={i} style={styles.dayCol} onPress={() => setSelected(d)}>
               <Text style={styles.dayLetter}>{DAY_LETTERS[i]}</Text>
@@ -103,8 +113,22 @@ export function WeekScreen() {
       </View>
 
       <Text style={styles.dayTitle}>{selectedLabel}</Text>
-      {dayTasks.length === 0 ? (
-        <Text style={styles.empty}>Nothing completed on this day.</Text>
+      {planned.map((t) => {
+        const isWork = areaOf(t) === 'work';
+        return (
+          <View key={t.id} style={[styles.plannedTask, { borderColor: isWork ? colors.primary : colors.personal }]}>
+            <Text style={styles.dayTaskTime}>Planned</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.dayTaskTitle}>{t.title}</Text>
+              <Text style={[styles.dayTaskArea, { color: isWork ? colors.primary : colors.personal }]}>
+                {AREA_LABELS[areaOf(t)]}
+              </Text>
+            </View>
+          </View>
+        );
+      })}
+      {planned.length === 0 && dayTasks.length === 0 ? (
+        <Text style={styles.empty}>Nothing planned or completed on this day.</Text>
       ) : (
         dayTasks.map((t) => {
           const area = areaOf(t);
@@ -182,7 +206,16 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 8,
   },
-  dayTaskTime: { width: 46, fontSize: 12, color: colors.textMuted },
+  plannedTask: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderWidth: 1.5,
+    borderRadius: radius.md,
+    padding: 12,
+    marginBottom: 8,
+  },
+  dayTaskTime: { width: 56, fontSize: 12, color: colors.textMuted },
   dayTaskTitle: { fontSize: 14, color: colors.text, fontWeight: '600' },
   dayTaskArea: { fontSize: 11, marginTop: 2 },
 });

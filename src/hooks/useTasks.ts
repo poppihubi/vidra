@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { Task, Quadrant, TaskArea } from '../types/task';
+import { toDateKey } from '../utils/dates';
 
 // Tarefas ficam no Supabase (tabela public.tasks, protegida por RLS: cada
 // usuário só enxerga as próprias). O estado local é atualizado na hora
@@ -12,6 +13,7 @@ interface TaskRow {
   description: string | null;
   quadrant: Quadrant;
   area: TaskArea;
+  due_date: string | null;
   completed: boolean;
   created_at: string;
   completed_at: string | null;
@@ -24,6 +26,7 @@ function fromRow(r: TaskRow): Task {
     description: r.description ?? undefined,
     quadrant: r.quadrant,
     area: r.area,
+    dueDate: r.due_date ?? undefined,
     completed: r.completed,
     createdAt: r.created_at,
     completedAt: r.completed_at ?? undefined,
@@ -35,7 +38,8 @@ interface TasksContextValue {
   loading: boolean;
   error: string | null;
   clearError: () => void;
-  addTask: (title: string, quadrant: Quadrant, area?: TaskArea, description?: string) => void;
+  addTask: (title: string, quadrant: Quadrant, area?: TaskArea, dueDate?: string, description?: string) => void;
+  rescheduleTask: (id: string, dueDate: string) => void;
   toggleTask: (id: string) => void;
   removeTask: (id: string) => void;
   stats: {
@@ -74,11 +78,18 @@ export function TasksProvider({ children }: { children: React.ReactNode }) {
     title: string,
     quadrant: Quadrant,
     area: TaskArea = 'personal',
+    dueDate?: string,
     description?: string,
   ) {
     const { data, error: err } = await supabase
       .from('tasks')
-      .insert({ title, quadrant, area, description: description ?? null })
+      .insert({
+        title,
+        quadrant,
+        area,
+        due_date: dueDate ?? toDateKey(new Date()),
+        description: description ?? null,
+      })
       .select()
       .single();
     if (err || !data) {
@@ -102,6 +113,15 @@ export function TasksProvider({ children }: { children: React.ReactNode }) {
       .eq('id', id);
     if (err) {
       setError('Could not update the task.');
+      load();
+    }
+  }
+
+  async function rescheduleTask(id: string, dueDate: string) {
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, dueDate } : t)));
+    const { error: err } = await supabase.from('tasks').update({ due_date: dueDate }).eq('id', id);
+    if (err) {
+      setError('Could not reschedule the task.');
       load();
     }
   }
@@ -149,6 +169,7 @@ export function TasksProvider({ children }: { children: React.ReactNode }) {
     clearError: () => setError(null),
     addTask,
     toggleTask,
+    rescheduleTask,
     removeTask,
     stats,
   };

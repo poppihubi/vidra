@@ -1,16 +1,25 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { AREA_LABELS, areaOf, Task } from '../types/task';
+import { AREA_LABELS, areaOf, dueKeyOf, Task } from '../types/task';
+import { dueLabel, toDateKey } from '../utils/dates';
+import { DatePickerModal } from './DatePickerModal';
 import { colors, radius } from '../theme';
 
 interface Props {
   task: Task;
   onToggle: (id: string) => void;
   onRemove: (id: string) => void;
+  onReschedule: (id: string, dueDate: string) => void;
 }
 
-export function TaskItem({ task, onToggle, onRemove }: Props) {
+export function TaskItem({ task, onToggle, onRemove, onReschedule }: Props) {
+  const [picking, setPicking] = useState(false);
   const area = areaOf(task);
+  const dueKey = dueKeyOf(task);
+  const todayKey = toDateKey(new Date());
+  const overdue = !task.completed && dueKey < todayKey;
+  const dueColor = overdue ? colors.danger : dueKey === todayKey ? colors.primary : colors.textMuted;
+
   return (
     <View style={styles.row}>
       <Pressable onPress={() => onToggle(task.id)} style={styles.checkboxArea}>
@@ -31,9 +40,28 @@ export function TaskItem({ task, onToggle, onRemove }: Props) {
           ) : null}
         </View>
       </Pressable>
+
+      {!task.completed && (
+        <Pressable onPress={() => setPicking(true)} hitSlop={8} style={styles.dueBtn}>
+          <Text style={[styles.due, { color: dueColor }]}>
+            📅 {overdue ? `Overdue · ${dueLabel(dueKey)}` : dueLabel(dueKey)}
+          </Text>
+        </Pressable>
+      )}
+
       <Pressable onPress={() => onRemove(task.id)} hitSlop={8}>
         <Text style={styles.remove}>✕</Text>
       </Pressable>
+
+      <DatePickerModal
+        visible={picking}
+        value={dueKey}
+        onSelect={(key) => {
+          onReschedule(task.id, key);
+          setPicking(false);
+        }}
+        onClose={() => setPicking(false)}
+      />
     </View>
   );
 }
@@ -67,5 +95,7 @@ const styles = StyleSheet.create({
   titleDone: { textDecorationLine: 'line-through', color: colors.textFaint },
   areaTag: { fontSize: 11, marginTop: 2, fontWeight: '600' },
   description: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
-  remove: { fontSize: 16, color: colors.textFaint, paddingHorizontal: 6 },
+  dueBtn: { marginLeft: 8, paddingVertical: 4 },
+  due: { fontSize: 11, fontWeight: '600' },
+  remove: { fontSize: 16, color: colors.textFaint, paddingHorizontal: 8 },
 });

@@ -2,6 +2,8 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 
+export const EMAIL_NOT_CONFIRMED = 'Please confirm your email before signing in.';
+
 interface AuthContextValue {
   session: Session | null;
   loading: boolean;
@@ -10,6 +12,8 @@ interface AuthContextValue {
     email: string,
     password: string,
   ) => Promise<{ error: string | null; needsConfirmation: boolean }>;
+  verifyCode: (email: string, code: string) => Promise<string | null>;
+  resendCode: (email: string) => Promise<string | null>;
   signOut: () => Promise<void>;
 }
 
@@ -20,7 +24,8 @@ function translate(message: string): string {
   if (m.includes('invalid login credentials')) return 'Incorrect email or password.';
   if (m.includes('already registered')) return 'This email already has an account. Try signing in.';
   if (m.includes('password should be at least')) return 'Your password needs at least 6 characters.';
-  if (m.includes('email not confirmed')) return 'Please confirm your email before signing in (check your inbox).';
+  if (m.includes('email not confirmed')) return EMAIL_NOT_CONFIRMED;
+  if (m.includes('token')) return 'That code is invalid or has expired.';
   if (m.includes('rate limit')) return 'Too many attempts. Wait a moment and try again.';
   if (m.includes('network')) return 'Cannot reach the server. Check your internet connection.';
   return message;
@@ -52,11 +57,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { error: null, needsConfirmation: !data.session };
   }
 
+  async function verifyCode(email: string, code: string) {
+    const { error } = await supabase.auth.verifyOtp({
+      email: email.trim(),
+      token: code.trim(),
+      type: 'signup',
+    });
+    return error ? translate(error.message) : null;
+  }
+
+  async function resendCode(email: string) {
+    const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim() });
+    return error ? translate(error.message) : null;
+  }
+
   async function signOut() {
     await supabase.auth.signOut();
   }
 
-  const value: AuthContextValue = { session, loading, signIn, signUp, signOut };
+  const value: AuthContextValue = {
+    session,
+    loading,
+    signIn,
+    signUp,
+    verifyCode,
+    resendCode,
+    signOut,
+  };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

@@ -61,3 +61,27 @@ export function greeting(d: Date): string {
   if (h < 18) return 'Good afternoon.';
   return 'Good evening.';
 }
+
+// Datas planejadas são guardadas como "YYYY-MM-DD" (dia local, sem fuso).
+export function toDateKey(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function fromDateKey(key: string): Date {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+// "Today", "Tomorrow", "Yesterday" or "Dec 10" (with the year if not this year).
+export function dueLabel(key: string, now: Date = new Date()): string {
+  const d = fromDateKey(key);
+  const diff = Math.round((d.getTime() - startOfDay(now).getTime()) / 86400000);
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Tomorrow';
+  if (diff === -1) return 'Yesterday';
+  const base = `${MONTHS[d.getMonth()].slice(0, 3)} ${d.getDate()}`;
+  return d.getFullYear() === now.getFullYear() ? base : `${base}, ${d.getFullYear()}`;
+}

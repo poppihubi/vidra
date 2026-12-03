@@ -3,7 +3,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AddTaskForm } from '../components/AddTaskForm';
 import { TaskItem } from '../components/TaskItem';
 import { useTasks } from '../hooks/useTasks';
-import { AREA_LABELS, areaOf, TaskArea } from '../types/task';
+import { AREA_LABELS, areaOf, dueKeyOf, TaskArea } from '../types/task';
 import { colors, radius } from '../theme';
 
 type Filter = 'all' | TaskArea;
@@ -15,10 +15,16 @@ const FILTERS: { key: Filter; label: string }[] = [
 ];
 
 export function TaskListScreen() {
-  const { tasks, addTask, toggleTask, removeTask } = useTasks();
+  const { tasks, addTask, toggleTask, removeTask, rescheduleTask } = useTasks();
   const [filter, setFilter] = useState<Filter>('all');
 
-  const visible = filter === 'all' ? tasks : tasks.filter((t) => areaOf(t) === filter);
+  // Pendentes primeiro, por data planejada; concluídas no fim.
+  const visible = (filter === 'all' ? tasks : tasks.filter((t) => areaOf(t) === filter))
+    .slice()
+    .sort((a, b) => {
+      if (a.completed !== b.completed) return a.completed ? 1 : -1;
+      return dueKeyOf(a).localeCompare(dueKeyOf(b));
+    });
 
   return (
     <View style={styles.container}>
@@ -43,7 +49,12 @@ export function TaskListScreen() {
         data={visible}
         keyExtractor={(t) => t.id}
         renderItem={({ item }) => (
-          <TaskItem task={item} onToggle={toggleTask} onRemove={removeTask} />
+          <TaskItem
+            task={item}
+            onToggle={toggleTask}
+            onRemove={removeTask}
+            onReschedule={rescheduleTask}
+          />
         )}
         ListEmptyComponent={
           <Text style={styles.empty}>No tasks yet — add your first one above.</Text>

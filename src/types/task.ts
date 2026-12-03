@@ -1,3 +1,5 @@
+import { toDateKey } from '../utils/dates';
+
 export type Quadrant =
   | 'urgent-important' // Fazer agora
   | 'important-not-urgent' // Planejar
@@ -13,6 +15,7 @@ export interface Task {
   description?: string;
   quadrant: Quadrant;
   area?: TaskArea; // tarefas antigas não têm; contam como 'personal'
+  dueDate?: string; // 'YYYY-MM-DD' — dia planejado; sem data = hoje
   completed: boolean;
   createdAt: string; // ISO date
   completedAt?: string; // ISO date
@@ -25,6 +28,11 @@ export const AREA_LABELS: Record<TaskArea, string> = {
 
 export function areaOf(task: Task): TaskArea {
   return task.area ?? 'personal';
+}
+
+// Dia em que a tarefa está planejada. Tarefas sem data contam como "hoje".
+export function dueKeyOf(task: Task): string {
+  return task.dueDate ?? toDateKey(new Date());
 }
 
 export const QUADRANT_LABELS: Record<Quadrant, { title: string; hint: string }> = {

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTasks } from '../hooks/useTasks';
-import { QUADRANT_ORDER } from '../types/task';
+import { dueKeyOf, QUADRANT_ORDER } from '../types/task';
+import { toDateKey } from '../utils/dates';
 import { colors, radius } from '../theme';
 
 const FOCUS_SECONDS = 25 * 60;
@@ -16,7 +17,7 @@ function pad(n: number) {
 export function FocusScreen() {
   const { tasks } = useTasks();
   const pending = tasks
-    .filter((t) => !t.completed)
+    .filter((t) => !t.completed && dueKeyOf(t) <= toDateKey(new Date()))
     .sort((a, b) => QUADRANT_ORDER.indexOf(a.quadrant) - QUADRANT_ORDER.indexOf(b.quadrant));
 
   const [index, setIndex] = useState(0);
